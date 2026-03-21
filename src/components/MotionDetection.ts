@@ -7,27 +7,29 @@ export function debugMats(val) {
 var lastFrame: Mat = undefined;
 
 export function motionDetection(frame: Mat) {
-  const gray = newMat(frame);
+  const { width, height } = frame.size();
+  const gray = newMat(width, height);
   cv.cvtColor(frame, gray, cv.COLOR_RGBA2GRAY);
   if (debug) drawMat(gray, "gray");
-  const blur = newMat(gray);
+  const blur = newMat(width, height);
   cv.GaussianBlur(gray, blur, new cv.Size(21, 21), 0, 0, cv.BORDER_DEFAULT);
   // gray.cvtColor("CV_BGR2GRAY");
   // gray.gaussianBlur([21, 21]);
   if (!lastFrame) {
     lastFrame = blur;
     return lastFrame;
-  } else {
+  }
+  /*  else {
     const blurSize = blur.size();
     const lastFrameSize = lastFrame.size();
     if (
-      blurSize.width != lastFrame.width ||
-      blurSize.height != lastFrame.height
+      blurSize.width != lastFrameSize.width ||
+      blurSize.height != lastFrameSize.height
     ) {
       lastFrame = blur;
       return frame;
     }
-  }
+  } */
 
   if (debug) drawMat(blur, "blur");
   if (debug) drawMat(lastFrame, "lastFrame");
@@ -36,10 +38,10 @@ export function motionDetection(frame: Mat) {
   cv.absdiff(lastFrame, blur, absdiff);
   if (debug) drawMat(absdiff, "absdiff");
   // const thresh = frameDelta.threshold(25, 255);
-  const threshold = newMat(absdiff);
+  const threshold = newMat(width, height);
   cv.threshold(absdiff, threshold, 25, 255, cv.THRESH_BINARY);
   if (debug) drawMat(threshold, "threshold");
-  const dilate = newMat(threshold);
+  const dilate = newMat(width, height);
   let M = cv.Mat.ones(5, 5, cv.CV_8U);
   let anchor = new cv.Point(-1, -1);
   cv.dilate(
@@ -97,13 +99,12 @@ export function motionDetection(frame: Mat) {
   return frame;
 }
 
-export function newMat(mat: Mat) {
-  const { width, height } = mat.size();
+export function newMat(width: number, height: number) {
   return new cv.Mat(height, width, cv.CV_8UC4);
 }
 export function copyMat(mat: Mat) {
   const { width, height } = mat.size();
-  const _mat = newMat(mat);
+  const _mat = newMat(width, height);
   mat.copyTo(_mat);
   return _mat;
 }
@@ -121,4 +122,5 @@ export function drawMat(mat: Mat, name: string) {
     cv.LINE_AA,
   );
   cv.imshow(name, mat);
+  mat.delete();
 }

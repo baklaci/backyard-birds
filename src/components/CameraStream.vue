@@ -88,12 +88,13 @@ effect(() => {
     // schedule next one.
     // let delay = 1000 / FPS - (Date.now() - begin);
     let delay = 1000 / FPS;
-    setTimeout(processVideo, delay);
+    // setTimeout(processVideo, delay);
   }
 
 
   // setSize()
-  setTimeout(processVideo, 0);
+  // setTimeout(processVideo, 0);
+  setInterval(processVideo, 1000 / FPS);
 }, video)
 
 </script>
@@ -115,11 +116,18 @@ effect(() => {
 
 
 <style>
-/* .videoInput, */
-.canvasFrame,
-.debug {
+.videoInput,
+.canvasFrame {
   visibility: hidden;
   position: absolute;
+}
+
+.imgcanvas {
+  display: none;
+}
+
+.debug.imgcanvas {
+  display: block;
 }
 
 /* .motionDetectionFrame {
