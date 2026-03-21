@@ -1,0 +1,9 @@
+{
+  "name": "opencv",
+  "version": "0.0.0",
+  "main": "opencv.v4.js",
+  "private": true,
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
