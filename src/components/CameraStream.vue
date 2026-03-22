@@ -86,12 +86,12 @@ effect(() => {
       context.drawImage(video.value, 0, 0, width, height);
       src.data.set(context.getImageData(0, 0, width, height).data);
     }
-    const matWithMotion = motionDetection(src)
-
+    const obj = motionDetection(src)
+    console.log("obj:", obj)
     // drawMat(src, "canvasFrame"); 
-    drawMat(matWithMotion, "motionDetectionFrame");
+    drawMat(src, "motionDetectionFrame");
     // matWithMotion.delete()
-    setTimeout(() => matWithMotion.delete(), 1000);
+    setTimeout(() => src.delete(), 1000);
     // schedule next one.
     // let delay = 1000 / FPS - (Date.now() - begin);
     let delay = 1000 / FPS;

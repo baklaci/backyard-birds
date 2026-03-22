@@ -6,6 +6,9 @@ export function debugMats(val) {
 }
 var lastFrame: Mat = undefined;
 
+const blackColor = new cv.Scalar(0, 0, 0);
+const redColor = new cv.Scalar(255, 0, 0);
+
 export function motionDetection(frame: Mat) {
   const { width, height } = frame.size();
   const gray = newMat(width, height);
@@ -67,13 +70,30 @@ export function motionDetection(frame: Mat) {
   // var cnts = threshold.findContours();
 
   for (let i = 0; i < contours.size(); ++i) {
-    let color = new cv.Scalar(
-      Math.round(Math.random() * 255),
-      Math.round(Math.random() * 255),
-      Math.round(Math.random() * 255),
+    cv.drawContours(
+      frame,
+      contours,
+      i,
+      blackColor,
+      1,
+      cv.LINE_8,
+      hierarchy,
+      100,
     );
-    cv.drawContours(frame, contours, i, color, 1, cv.LINE_8, hierarchy, 100);
   }
+  const cnt = contours.get(0);
+  let obj = undefined;
+  if (cnt) {
+    const rect = cv.boundingRect(cnt);
+    const point1 = new cv.Point(rect.x, rect.y);
+    const point2 = new cv.Point(rect.x + rect.width, rect.y + rect.height);
+    cv.rectangle(frame, point1, point2, redColor, 2, cv.LINE_AA, 0);
+    cnt.delete();
+    obj = { ...rect };
+  }
+
+  contours.delete();
+  hierarchy.delete();
   gray.delete();
   absdiff.delete();
   threshold.delete();
@@ -96,7 +116,7 @@ export function motionDetection(frame: Mat) {
   } */
   lastFrame.delete();
   lastFrame = blur;
-  return frame;
+  return obj;
 }
 
 export function newMat(width: number, height: number) {
@@ -108,6 +128,7 @@ export function copyMat(mat: Mat) {
   mat.copyTo(_mat);
   return _mat;
 }
+
 export function drawMat(mat: Mat, name: string) {
   mat = copyMat(mat);
   cv.putText(
@@ -116,7 +137,7 @@ export function drawMat(mat: Mat, name: string) {
     new cv.Point(-1, 100),
     cv.FONT_HERSHEY_SIMPLEX,
     1,
-    new cv.Scalar(0, 0, 0),
+    blackColor,
     // [255, 255, 255, 1],
     2,
     cv.LINE_AA,
