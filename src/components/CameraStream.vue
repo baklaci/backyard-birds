@@ -2,6 +2,7 @@
 // import cv from '/opencv.js';
 import { computed, effect, ref, useTemplateRef } from 'vue';
 import { debugMats, drawMat, motionDetection, newMat } from './MotionDetection';
+import { startRecording, stopRecording } from './startRecording';
 
 const debug = false
 const FPS = 30;
@@ -11,6 +12,8 @@ const size = ref({ width: 200, height: 200, count: 0 });
 const video = ref<HTMLElement>(null);
 const canvasFrame = useTemplateRef("canvasFrame")!;
 const motionDetectionFrame = useTemplateRef("motionDetectionFrame")!;
+const downloadButton = useTemplateRef("downloadButton")!;
+const recording = useTemplateRef("recording")!;
 
 effect(() => {
   // set a timeout, it takes some time for opencv.js to load since it's just one massive file
@@ -79,12 +82,16 @@ effect(() => {
     const context = canvasFrame.value?.getContext("2d");
     const src = new cv.Mat(height, width, cv.CV_8UC4)
     let begin = Date.now();
-    context.drawImage(video.value, 0, 0, width, height);
-    src.data.set(context.getImageData(0, 0, width, height).data);
+    if (context) {
+      context.drawImage(video.value, 0, 0, width, height);
+      src.data.set(context.getImageData(0, 0, width, height).data);
+    }
     const matWithMotion = motionDetection(src)
 
     // drawMat(src, "canvasFrame"); 
     drawMat(matWithMotion, "motionDetectionFrame");
+    // matWithMotion.delete()
+    setTimeout(() => matWithMotion.delete(), 1000);
     // schedule next one.
     // let delay = 1000 / FPS - (Date.now() - begin);
     let delay = 1000 / FPS;
@@ -97,10 +104,26 @@ effect(() => {
   setInterval(processVideo, 1000 / FPS);
 }, video)
 
+function record() {
+  startRecording(video.value.captureStream())
+}
+function stop() {
+  const recordedChunks = stopRecording()
+  const recordedBlob = new Blob(recordedChunks, { type: "video/webm" });
+  console.log("recordedChunks:", recordedChunks);
+  recording.value.src = URL.createObjectURL(recordedBlob);
+  downloadButton.value.href = URL.createObjectURL(recordedBlob);
+  downloadButton.value.download = "RecordedVideo.webm";
+}
+
 </script>
 
 <template>
   <div :class="{ 'debug': debug }">
+    <button v-on:click="record">record</button>
+    <button v-on:click="stop">stop</button>
+    <video id="recording" ref="recording" width="160" height="120" controls></video>
+    <a id="downloadButton" ref="downloadButton" class="button">Download</a>
     <video id="videoInput" ref="videoInput" class="videoInput" />
     <canvas id="canvasFrame" ref="canvasFrame" class="canvasFrame" />
     <canvas id="motionDetectionFrame" ref="motionDetectionFrame" class="motionDetectionFrame" />
@@ -116,7 +139,7 @@ effect(() => {
 
 
 <style>
-.videoInput,
+/* .videoInput, */
 .canvasFrame {
   visibility: hidden;
   position: absolute;
@@ -134,12 +157,4 @@ effect(() => {
   width: 100%;
   height: 100%;
 } */
-
-@media (min-width: 1024px) {
-  .root {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-  }
-}
 </style>
