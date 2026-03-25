@@ -4,7 +4,7 @@ import { computed, effect, ref, useTemplateRef } from 'vue';
 import { canvases, debugMats, drawMat, motionDetection, newMat } from './MotionDetection';
 import { startRecording, stopRecording } from './startRecording';
 
-const debug = true
+const debug = false
 const FPS = 30;
 debugMats(debug)
 const _cv = ref<any>(undefined);
@@ -38,9 +38,14 @@ effect(() => {
       _video.srcObject = stream;
       _video.play();
       video.value = _video
-      const { width, height } = stream.getVideoTracks()![0]!.getSettings();
-      size.value.width = width ?? 200
-      size.value.height = height ?? 200
+      const { width = 200, height = 200 } = stream.getVideoTracks()![0]!.getSettings();
+      size.value.width = width
+      size.value.height = height
+
+      if (canvasFrame.value) {
+        canvasFrame.value.width = width
+        canvasFrame.value.height = height
+      }
     })
     .catch(function (err) {
       console.log("An error occurred! " + err);
@@ -92,12 +97,14 @@ function stop() {
 
 <template>
   <div :class="{ 'root': 1, 'debug': debug }" :style="{ '--width': size.width, '--height': size.height }">
-    <button v-on:click="record">record</button>
-    <button v-on:click="stop">stop</button>
-    <video id="recording" ref="recording" width="160" height="120" controls></video>
-    <a id="downloadButton" ref="downloadButton" class="button">Download</a>
+    <div class="record">
+      <button v-on:click="record">record</button>
+      <button v-on:click="stop">stop</button>
+      <video id="recording" ref="recording" width="160" height="120" controls></video>
+      <a id="downloadButton" ref="downloadButton" class="button">Download</a>
+    </div>
     <video id="videoInput" ref="videoInput" class="videoInput" />
-    <canvas id="canvasFrame" ref="canvasFrame" class="canvasFrame" willReadFrequently />
+    <canvas id="canvasFrame" ref="canvasFrame" class="canvasFrame" />
     <canvas id="motionDetectionFrame" ref="motionDetectionFrame" class="motionDetectionFrame" />
     <canvas v-for="(item, key) in canvases" :key class="imgcanvas" :id="key" :ref="key" />
   </div>
@@ -126,11 +133,13 @@ canvas {
   flex-direction: column;
 }
 
-.imgcanvas {
+.imgcanvas,
+.record {
   display: none;
 }
 
-.debug .imgcanvas {
+.debug .imgcanvas,
+.debug .record {
   display: block;
 }
 
