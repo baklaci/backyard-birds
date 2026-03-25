@@ -6,9 +6,6 @@ export function debugMats(val) {
 }
 var lastFrame: Mat = undefined;
 
-const blackColor = new cv.Scalar(0, 0, 0);
-const redColor = new cv.Scalar(255, 0, 0);
-
 export function motionDetection(frame: Mat) {
   const { width, height } = frame.size();
   const gray = newMat(width, height);
@@ -74,7 +71,7 @@ export function motionDetection(frame: Mat) {
       frame,
       contours,
       i,
-      blackColor,
+      new cv.Scalar(0, 0, 0),
       1,
       cv.LINE_8,
       hierarchy,
@@ -87,7 +84,15 @@ export function motionDetection(frame: Mat) {
     const rect = cv.boundingRect(cnt);
     const point1 = new cv.Point(rect.x, rect.y);
     const point2 = new cv.Point(rect.x + rect.width, rect.y + rect.height);
-    cv.rectangle(frame, point1, point2, redColor, 2, cv.LINE_AA, 0);
+    cv.rectangle(
+      frame,
+      point1,
+      point2,
+      new cv.Scalar(255, 0, 0),
+      2,
+      cv.LINE_AA,
+      0,
+    );
     cnt.delete();
     obj = { ...rect };
   }
@@ -137,7 +142,7 @@ export function drawMat(mat: Mat, name: string) {
     new cv.Point(-1, 100),
     cv.FONT_HERSHEY_SIMPLEX,
     1,
-    blackColor,
+    new cv.Scalar(0, 0, 0),
     // [255, 255, 255, 1],
     2,
     cv.LINE_AA,

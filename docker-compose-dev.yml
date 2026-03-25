@@ -1,0 +1,42 @@
+services:
+   client:
+      image: ${docker_image_path}:client
+      platform: linux/amd64
+      restart: always
+      container_name: ${TF_VAR_docker_repo_name}_client
+      build:
+         context: ./
+         dockerfile: Dockerfile.dev
+      volumes:
+         - ./:/app
+      env_file: ".env"
+      
+      ports:
+         - ${PORT}:${PORT}
+         - 80:80
+      expose:
+         - 8001
+         - 80
+      networks:
+         - inferred-api
+      environment:
+         VITE_PUBLIC_STACK_PROJECT_ID: ${PUBLIC_STACK_PROJECT_ID}
+         VITE_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY: ${PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY}
+         VITE_LOGLEVEL: 1
+         VITE_HOST: ${HOST}
+         VITE_PORT: ${PORT}
+         VITE_SERVER_PORT: ${SERVER_PORT}
+         VITE_HTTPS_PORT: ${VITE_HTTPS_PORT}
+         VITE_ENGINE_PORT: ${VITE_ENGINE_PORT}
+         VITE_ENGINE_HTTPS_PORT: ${VITE_ENGINE_HTTPS_PORT}
+   
+   
+
+networks:
+   inferred-api:
+      driver: bridge
+
+volumes:
+   certs:
+   # html:
+   vhostd:

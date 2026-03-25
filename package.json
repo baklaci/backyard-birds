@@ -1,13 +1,16 @@
 {
-  "name": "wings",
+  "name": "@baklaci/backyard-birds",
   "version": "0.0.0",
   "private": true,
+  "main": "index.html",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
+    "build:docker": "yarn install && vite build",
+    "dev:docker": "yarn install && vite --host",
     "preview": "vite preview",
     "test:unit": "vitest",
     "build-only": "vite build",

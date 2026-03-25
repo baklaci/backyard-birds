@@ -1,0 +1,66 @@
+services:
+   client:
+      image: ${docker_image_path}:client
+      platform: linux/amd64
+      restart: always
+      container_name: ${TF_VAR_docker_repo_name}_client
+      build:
+         context: ./
+         dockerfile: Dockerfile
+      # args:
+      # PROJECT_NAME: ${PROJECT_NAME}
+      ports:
+         - ${PORT}:${PORT}
+         - 80:80
+      expose:
+         - 8001
+         - 80
+      networks:
+         - inferred-api
+      environment:
+         VITE_PUBLIC_STACK_PROJECT_ID: ${PUBLIC_STACK_PROJECT_ID}
+         VITE_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY: ${PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY}
+         VITE_LOGLEVEL: 1
+         VITE_HOST: ${HOST}
+         VITE_PORT: ${PORT}
+         VITE_SERVER_PORT: ${SERVER_PORT}
+         VITE_HTTPS_PORT: ${VITE_HTTPS_PORT}
+         VITE_ENGINE_PORT: ${VITE_ENGINE_PORT}
+         VITE_ENGINE_HTTPS_PORT: ${VITE_ENGINE_HTTPS_PORT}
+   
+   
+   nginx:
+      container_name: ${TF_VAR_docker_repo_name}_nginx
+      image: nginxproxy/nginx-proxy:latest
+      platform: linux/amd64
+      restart: always
+      depends_on:
+         - client
+      volumes:
+         - certs:/etc/nginx/certs:ro
+         - vhostd:/etc/nginx/vhost.d
+         - acme:/etc/acme.sh
+         - /var/run/docker.sock:/tmp/docker.sock:ro
+      environment:
+         NGINX_BACKEND_HOST: server
+         HOST: ${HOST}
+         SSL_CERTIFICATE_PATH: ${SSL_CERTIFICATE_PATH}
+         SSL_CERTIFICATE_KEY_PATH: ${SSL_CERTIFICATE_KEY_PATH}
+      ports:
+         - 443:443
+         - 8080:80
+      # - 80:80
+      expose:
+         - 8001
+         - 80
+      networks:
+         - inferred-api
+
+networks:
+   inferred-api:
+      driver: bridge
+
+volumes:
+   acme:
+   certs:
+   vhostd:
