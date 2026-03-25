@@ -8,7 +8,6 @@ import { RouterLink, RouterView } from 'vue-router'
 
       <nav>
         <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/todo">TODO</RouterLink>
       </nav>
     </div>
   </header>

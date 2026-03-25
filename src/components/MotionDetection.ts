@@ -1,5 +1,13 @@
 type Mat = any;
 
+export const canvases: Record<string, Mat> = {
+  gray: null,
+  blur: null,
+  lastFrame: null,
+  absdiff: null,
+  threshold: null,
+  dilate: null,
+};
 export var debug = false;
 export function debugMats(val) {
   debug = val;
@@ -8,15 +16,22 @@ var lastFrame: Mat = undefined;
 
 export function motionDetection(frame: Mat) {
   const { width, height } = frame.size();
-  const gray = newMat(width, height);
-  cv.cvtColor(frame, gray, cv.COLOR_RGBA2GRAY);
-  if (debug) drawMat(gray, "gray");
-  const blur = newMat(width, height);
-  cv.GaussianBlur(gray, blur, new cv.Size(21, 21), 0, 0, cv.BORDER_DEFAULT);
+  canvases.gray = newMat(width, height);
+  cv.cvtColor(frame, canvases.gray, cv.COLOR_RGBA2GRAY);
+  debugMat(canvases.gray, "gray");
+  canvases.blur = newMat(width, height);
+  cv.GaussianBlur(
+    canvases.gray,
+    canvases.blur,
+    new cv.Size(21, 21),
+    0,
+    0,
+    cv.BORDER_DEFAULT,
+  );
   // gray.cvtColor("CV_BGR2GRAY");
   // gray.gaussianBlur([21, 21]);
   if (!lastFrame) {
-    lastFrame = blur;
+    lastFrame = canvases.blur;
     return lastFrame;
   }
   /*  else {
@@ -31,34 +46,34 @@ export function motionDetection(frame: Mat) {
     }
   } */
 
-  if (debug) drawMat(blur, "blur");
-  if (debug) drawMat(lastFrame, "lastFrame");
-  const absdiff = new cv.Mat();
+  debugMat(canvases.blur, "blur");
+  debugMat(lastFrame, "lastFrame");
+  canvases.absdiff = new cv.Mat();
   //compute difference between first frame and current frame
-  cv.absdiff(lastFrame, blur, absdiff);
-  if (debug) drawMat(absdiff, "absdiff");
+  cv.absdiff(lastFrame, canvases.blur, canvases.absdiff);
+  debugMat(canvases.absdiff, "absdiff");
   // const thresh = frameDelta.threshold(25, 255);
-  const threshold = newMat(width, height);
-  cv.threshold(absdiff, threshold, 25, 255, cv.THRESH_BINARY);
-  if (debug) drawMat(threshold, "threshold");
-  const dilate = newMat(width, height);
+  canvases.threshold = newMat(width, height);
+  cv.threshold(canvases.absdiff, canvases.threshold, 25, 255, cv.THRESH_BINARY);
+  debugMat(canvases.threshold, "threshold");
+  canvases.dilate = newMat(width, height);
   let M = cv.Mat.ones(5, 5, cv.CV_8U);
   let anchor = new cv.Point(-1, -1);
   cv.dilate(
-    threshold,
-    dilate,
+    canvases.threshold,
+    canvases.dilate,
     M,
     anchor,
     2,
     cv.BORDER_CONSTANT,
     cv.morphologyDefaultBorderValue(),
   );
-  if (debug) drawMat(dilate, "dilate");
+  debugMat(canvases.dilate, "dilate");
   // thresh.dilate(2);
   let contours = new cv.MatVector();
   let hierarchy = new cv.Mat();
   cv.findContours(
-    dilate,
+    canvases.dilate,
     contours,
     hierarchy,
     cv.RETR_CCOMP,
@@ -99,10 +114,10 @@ export function motionDetection(frame: Mat) {
 
   contours.delete();
   hierarchy.delete();
-  gray.delete();
-  absdiff.delete();
-  threshold.delete();
-  dilate.delete();
+  canvases.gray?.delete();
+  canvases.absdiff?.delete();
+  canvases.threshold?.delete();
+  canvases.dilate?.delete();
 
   /* for (let i = 0; i < contours.size(); i++) {
     if (contours.area(i) < 500) {
@@ -120,7 +135,7 @@ export function motionDetection(frame: Mat) {
     );
   } */
   lastFrame.delete();
-  lastFrame = blur;
+  lastFrame = canvases.blur;
   return obj;
 }
 
@@ -135,6 +150,12 @@ export function copyMat(mat: Mat) {
 }
 
 export function drawMat(mat: Mat, name: string) {
+  mat = copyMat(mat);
+  cv.imshow(name, mat);
+  mat.delete();
+}
+export function debugMat(mat: Mat, name: string) {
+  if (!debug) return;
   mat = copyMat(mat);
   cv.putText(
     mat,

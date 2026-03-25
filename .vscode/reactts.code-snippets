@@ -1,0 +1,51 @@
+{
+  /*
+    Each snippet is defined under a snippet name and has a scope, prefix, body and
+    description. Add comma separated ids of the languages where the snippet is applicable in the scope field. 
+    If scope is left empty or omitted, the snippet gets applied to all languages. 
+    The prefix is what is used to trigger the snippet and the body will be expanded and inserted. 
+    Possible variables are:
+    $1, $2 for tab stops, $0 for the final cursor position, and ${1:default-name}, ${2:another} for placeholders.
+    
+    Helper: https://marketplace.visualstudio.com/items?itemName=wenfangdu.snippet-generator
+    Docs:   https://code.visualstudio.com/docs/editor/userdefinedsnippets
+  */
+  
+  
+  "TS Component (2024)": {
+    "scope": "typescriptreact",
+    "prefix": "tsc",
+    "body": [
+      "import { ReactNode } from 'react'",
+      "export const $TM_FILENAME_BASE = ({ children = '' as ReactNode }) => {",
+      "  return <div>$2{children}</div>",
+      "}"
+    ]
+  },
+  "TS useEffect": {
+    "scope": "typescriptreact",
+    "prefix": "usef",
+    "body": ["useEffect(() => {", "  $2", "}, [${1}])"]
+  },
+  "TS useState": {
+    "scope": "typescriptreact",
+    "prefix": "uses",
+    "body": ["const [$1, set$1] = useState($2)"]
+  },
+  "console.debug": {
+    "scope": "javascript,typescript,javascriptreact,typescriptreact",
+    "prefix": "logd",
+    // "body": ["console.debug(`$TM_FILENAME_BASE.${TM_CURRENT_WORD:CLIPBOARD}:`, {$name})"]
+    "body": ["console.debug(`$TM_FILENAME_BASE.${CLIPBOARD}:`, {$name})"]
+  },
+  "console.error": {
+    "scope": "javascript,typescript,javascriptreact,typescriptreact",
+    "prefix": "loge",
+    "body": ["console.error(`$TM_FILENAME_BASE.${CLIPBOARD}:`, e)"]
+  },
+  "object.map": {
+    "scope": "javascript,typescript,javascriptreact,typescriptreact",
+    "prefix": "omap",
+    "body": ["map(${CLIPBOARD},([key,value])=>([key,value]))"]
+  }
+}
